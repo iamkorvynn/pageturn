@@ -43,9 +43,11 @@ class _StatsScreenState extends State<StatsScreen> {
         return Scaffold(
           appBar: AppBar(title: const Text('Reading Stats')),
           body: SafeArea(
-            child: ListView(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: [
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                 StreakSummaryCard(streak: streak),
                 const SizedBox(height: 12),
                 StreakCalendarGrid(days: streak.calendarDays),
@@ -91,7 +93,7 @@ class _StatsScreenState extends State<StatsScreen> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Daily Log (Last $_windowDays days)',
+                          'Daily Log (Last $_windowDays days • ${series.where((e) => e.goalMet).length}/$_windowDays goal days)',
                           style: Theme.of(context).textTheme.labelLarge,
                         ),
                         const SizedBox(height: 6),
@@ -169,6 +171,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   ],
                 ),
               ],
+              ),
             ),
           ),
         );
