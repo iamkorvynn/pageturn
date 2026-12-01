@@ -44,7 +44,10 @@ class Book {
   int get progressPercent => (progress * 100).round();
 
   /// Remaining pages before finishing the book.
-  int get remainingPages => (totalPages - currentPage).clamp(0, totalPages);
+  int get remainingPages {
+    if (totalPages <= 0) return 0;
+    return (totalPages - currentPage).clamp(0, totalPages);
+  }
 
   /// Whether this book is marked as finished.
   bool get isFinished => status == BookStatus.finished;
@@ -66,7 +69,8 @@ class Book {
     Object? finishedAt = _unset,
   }) {
     final nextTotal = totalPages ?? this.totalPages;
-    final nextCurrent = (currentPage ?? this.currentPage).clamp(0, nextTotal);
+    final safeTotal = nextTotal < 0 ? 0 : nextTotal;
+    final nextCurrent = (currentPage ?? this.currentPage).clamp(0, safeTotal);
     return Book(
       id: identical(id, _unset) ? this.id : id as int?,
       title: title ?? this.title,
@@ -97,7 +101,7 @@ class Book {
       'title': title,
       'author': author,
       'total_pages': totalPages,
-      'current_page': currentPage.clamp(0, totalPages),
+      'current_page': currentPage.clamp(0, totalPages < 0 ? 0 : totalPages),
       'status': status.storageKey,
       'cover_color': coverColor,
       'rating': rating,
