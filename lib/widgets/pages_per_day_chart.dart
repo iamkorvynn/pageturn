@@ -41,7 +41,10 @@ class PagesPerDayChart extends StatelessWidget {
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: goalFraction * (chartHeight - 16),
+                bottom: (goalFraction * chartHeight).clamp(
+                  0.0,
+                  chartHeight - 2.0,
+                ),
                 child: Container(
                   height: 1.5,
                   color: (custom?.goalReached ?? scheme.secondary).withValues(
