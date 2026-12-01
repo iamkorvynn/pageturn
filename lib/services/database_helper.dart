@@ -4,10 +4,9 @@ import 'package:sqflite/sqflite.dart';
 /// SQLite schema and connection manager for PageTurn.
 class DatabaseHelper {
   DatabaseHelper({
-    DatabaseFactory? databaseFactory,
-    String? customPath,
-  }) : _databaseFactory = databaseFactory,
-       _customPath = customPath;
+    this._databaseFactory,
+    this._customPath,
+  });
 
   static const String databaseName = 'pageturn.db';
   static const int databaseVersion = 1;
