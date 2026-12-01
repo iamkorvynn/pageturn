@@ -104,14 +104,26 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         SliverPadding(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                           sliver: SliverToBoxAdapter(
-                            child: LibraryFilterBar(
-                              searchController: _searchController,
-                              searchQuery: state.searchQuery,
-                              statusFilter: state.statusFilter,
-                              sortBy: state.sortBy,
-                              onSearchChanged: state.setSearchQuery,
-                              onStatusChanged: state.setStatusFilter,
-                              onSortChanged: state.setSortBy,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                LibraryFilterBar(
+                                  searchController: _searchController,
+                                  searchQuery: state.searchQuery,
+                                  statusFilter: state.statusFilter,
+                                  sortBy: state.sortBy,
+                                  onSearchChanged: state.setSearchQuery,
+                                  onStatusChanged: state.setStatusFilter,
+                                  onSortChanged: state.setSortBy,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  visibleBooks.length == allBooks.length
+                                      ? '${allBooks.length} ${allBooks.length == 1 ? 'book' : 'books'}'
+                                      : 'Showing ${visibleBooks.length} of ${allBooks.length} books',
+                                  style: Theme.of(context).textTheme.labelMedium,
+                                ),
+                              ],
                             ),
                           ),
                         ),
