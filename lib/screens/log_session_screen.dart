@@ -156,7 +156,17 @@ class _LogSessionScreenState extends State<LogSessionScreen> {
         title: Text(widget.isEditing ? 'Edit Session' : 'Log Reading Session'),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: books.isEmpty && !widget.isEditing
+            ? const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text(
+                    'Add a book to your library before logging a reading session.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              )
+            : SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Form(
             key: _formKey,
@@ -236,6 +246,32 @@ class _LogSessionScreenState extends State<LogSessionScreen> {
                     return null;
                   },
                 ),
+                if (!widget.isEditing) ...[
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      for (final preset in const <int>[10, 20, 30])
+                        ActionChip(
+                          label: Text('+$preset pp'),
+                          onPressed: () {
+                            _pagesController.text = preset.toString();
+                            setState(() {});
+                          },
+                        ),
+                      if (book != null && book.remainingPages > 0)
+                        ActionChip(
+                          label: Text('Finish (${book.remainingPages} pp)'),
+                          onPressed: () {
+                            _pagesController.text =
+                                book.remainingPages.toString();
+                            setState(() {});
+                          },
+                        ),
+                    ],
+                  ),
+                ],
                 if (hint != null) ...[
                   const SizedBox(height: 10),
                   Container(
