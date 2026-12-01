@@ -18,8 +18,9 @@ class BookProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final custom = Theme.of(context).extension<PageTurnColors>();
+    final displayTotal = totalPages < 0 ? 0 : totalPages;
     final safeTotal = totalPages <= 0 ? 1 : totalPages;
-    final safeCurrent = currentPage.clamp(0, totalPages < 0 ? 0 : totalPages);
+    final safeCurrent = currentPage.clamp(0, displayTotal);
     final progress = totalPages <= 0
         ? 0.0
         : (safeCurrent / safeTotal).clamp(0.0, 1.0);
@@ -45,7 +46,7 @@ class BookProgressBar extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              '$safeCurrent / $totalPages pages',
+              '$safeCurrent / $displayTotal pages',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: custom?.inkMuted ?? scheme.onSurfaceVariant,
               ),
