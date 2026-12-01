@@ -29,10 +29,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
     _searchController = TextEditingController(
       text: widget.appState.searchQuery,
     );
+    widget.appState.addListener(_syncSearchController);
+  }
+
+  void _syncSearchController() {
+    if (widget.appState.searchQuery.isEmpty &&
+        _searchController.text.isNotEmpty) {
+      _searchController.clear();
+    }
   }
 
   @override
   void dispose() {
+    widget.appState.removeListener(_syncSearchController);
     _searchController.dispose();
     super.dispose();
   }
