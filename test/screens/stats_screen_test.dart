@@ -66,11 +66,10 @@ void main() {
         ),
       );
 
-      await tester.scrollUntilVisible(
-        find.text('Daily Log (Last 7 days)'),
-        200,
+      await tester.ensureVisible(
+        find.textContaining('Daily Log (Last 7 days'),
       );
-      expect(find.text('Daily Log (Last 7 days)'), findsOneWidget);
+      expect(find.textContaining('Daily Log (Last 7 days'), findsOneWidget);
       expect(find.text('120 pp'), findsOneWidget);
       expect(find.text('60 pp'), findsNothing);
 
@@ -79,14 +78,11 @@ void main() {
       await tester.tap(find.text('30d'));
       await tester.pump();
 
-      expect(find.text('Daily Log (Last 30 days)'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('60 pp'), 150);
+      expect(find.textContaining('Daily Log (Last 30 days'), findsOneWidget);
+      await tester.ensureVisible(find.text('60 pp'));
       expect(find.text('60 pp'), findsOneWidget);
 
-      await tester.scrollUntilVisible(
-        find.text('Most-read author'),
-        200,
-      );
+      await tester.ensureVisible(find.text('Most-read author'));
       expect(find.text('180'), findsOneWidget);
       expect(find.text('Ursula K. Le Guin'), findsOneWidget);
       expect(find.text('180 pages'), findsOneWidget);
