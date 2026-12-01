@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pageturn/models/book.dart';
+import 'package:pageturn/models/book_status.dart';
 import 'package:pageturn/models/reading_session.dart';
 import 'package:pageturn/state/app_state.dart';
 import 'package:pageturn/theme/pageturn_theme.dart';
@@ -54,7 +55,10 @@ class _LogSessionScreenState extends State<LogSessionScreen> {
     } else if (widget.initialBookId != null) {
       _selectedBookId = widget.initialBookId;
     } else if (widget.appState.books.isNotEmpty) {
-      _selectedBookId = widget.appState.books.first.id;
+      final readingBook = widget.appState.books
+          .where((b) => b.status == BookStatus.reading)
+          .firstOrNull;
+      _selectedBookId = (readingBook ?? widget.appState.books.first).id;
     }
   }
 
@@ -149,6 +153,9 @@ class _LogSessionScreenState extends State<LogSessionScreen> {
     final books = widget.appState.books;
     final lockedBook = widget.isEditing || widget.initialBookId != null;
     final book = _selectedBook;
+    final dropdownBookId = books.any((b) => b.id == _selectedBookId)
+        ? _selectedBookId
+        : null;
     final hint = _completionHint();
 
     return Scaffold(
@@ -156,7 +163,17 @@ class _LogSessionScreenState extends State<LogSessionScreen> {
         title: Text(widget.isEditing ? 'Edit Session' : 'Log Reading Session'),
       ),
       body: SafeArea(
-        child: books.isEmpty && !widget.isEditing
+        child: (widget.isEditing && book == null)
+            ? const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text(
+                    'Book not found for this reading session.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              )
+            : (books.isEmpty && !widget.isEditing)
             ? const Center(
                 child: Padding(
                   padding: EdgeInsets.all(24),
@@ -189,7 +206,7 @@ class _LogSessionScreenState extends State<LogSessionScreen> {
                 else
                   DropdownButtonFormField<int>(
                     key: const ValueKey<String>('session_book_dropdown'),
-                    initialValue: _selectedBookId,
+                    initialValue: dropdownBookId,
                     decoration: const InputDecoration(labelText: 'Book'),
                     items: [
                       for (final b in books)
