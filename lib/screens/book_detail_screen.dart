@@ -168,11 +168,15 @@ class BookDetailScreen extends StatelessWidget {
                                     ],
                                     child: StatusBadge(status: book.status),
                                   ),
-                                  if (book.rating != null)
-                                    RatingStars(
-                                      rating: book.rating,
-                                      iconSize: 18,
-                                    ),
+                                  RatingStars(
+                                    rating: book.rating,
+                                    iconSize: 20,
+                                    onChanged: (value) {
+                                      appState.updateBook(
+                                        book.copyWith(rating: value),
+                                      );
+                                    },
+                                  ),
                                 ],
                               ),
                               if (book.startedAt != null) ...[
