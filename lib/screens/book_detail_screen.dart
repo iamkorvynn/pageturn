@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pageturn/models/book_status.dart';
 import 'package:pageturn/models/reading_session.dart';
 import 'package:pageturn/screens/add_edit_book_screen.dart';
 import 'package:pageturn/screens/log_session_screen.dart';
@@ -133,12 +134,40 @@ class BookDetailScreen extends StatelessWidget {
                                     ),
                               ),
                               const SizedBox(height: 10),
-                              Wrap(
+                                Wrap(
                                 spacing: 8,
                                 runSpacing: 6,
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  StatusBadge(status: book.status),
+                                  PopupMenuButton<BookStatus>(
+                                    tooltip: 'Change reading status',
+                                    initialValue: book.status,
+                                    onSelected: (nextStatus) {
+                                      appState.updateBook(
+                                        book.copyWith(status: nextStatus),
+                                      );
+                                    },
+                                    itemBuilder: (context) => [
+                                      for (final s in BookStatus.values)
+                                        PopupMenuItem<BookStatus>(
+                                          value: s,
+                                          child: Row(
+                                            children: [
+                                              if (s == book.status)
+                                                const Icon(
+                                                  Icons.check,
+                                                  size: 18,
+                                                )
+                                              else
+                                                const SizedBox(width: 18),
+                                              const SizedBox(width: 8),
+                                              Text(s.label),
+                                            ],
+                                          ),
+                                        ),
+                                    ],
+                                    child: StatusBadge(status: book.status),
+                                  ),
                                   if (book.rating != null)
                                     RatingStars(
                                       rating: book.rating,
@@ -146,8 +175,20 @@ class BookDetailScreen extends StatelessWidget {
                                     ),
                                 ],
                               ),
-                              if (book.finishedAt != null) ...[
+                              if (book.startedAt != null) ...[
                                 const SizedBox(height: 8),
+                                Text(
+                                  'Started on ${DateUtilsHelper.formatShortDate(book.startedAt!)}',
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color:
+                                            custom?.inkMuted ??
+                                            scheme.onSurfaceVariant,
+                                      ),
+                                ),
+                              ],
+                              if (book.finishedAt != null) ...[
+                                const SizedBox(height: 4),
                                 Text(
                                   'Finished on ${DateUtilsHelper.formatShortDate(book.finishedAt!)}',
                                   style: Theme.of(context).textTheme.bodySmall
