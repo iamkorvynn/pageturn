@@ -117,7 +117,7 @@ class SettingsScreen extends StatelessWidget {
                         title: const Text('Daily reading reminder'),
                         subtitle: Text(
                           settings.reminderEnabled
-                              ? 'Scheduled daily'
+                              ? 'Scheduled daily at ${DateUtilsHelper.formatTimeOfDay(settings.reminderHour, settings.reminderMinute)}'
                               : 'Reminders are off',
                         ),
                         value: settings.reminderEnabled,
