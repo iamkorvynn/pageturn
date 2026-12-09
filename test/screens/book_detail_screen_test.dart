@@ -42,8 +42,9 @@ void main() {
         ),
       );
 
-      expect(find.text('Project Hail Mary'), findsOneWidget);
+      expect(find.text('Project Hail Mary'), findsNWidgets(1));
       expect(find.text('Andy Weir'), findsOneWidget);
+      expect(find.text('496 pp.'), findsOneWidget);
       expect(find.text('Rocky is the best.'), findsOneWidget);
       expect(find.text('40 / 496 pages'), findsOneWidget);
       expect(find.text('+40 pp'), findsOneWidget);
