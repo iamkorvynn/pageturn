@@ -6,6 +6,7 @@ import 'package:pageturn/theme/pageturn_theme.dart';
 import 'package:pageturn/utils/date_utils_helper.dart';
 
 /// Responsive bar chart showing pages read per day across 7 or 30 days.
+/// Days meeting or exceeding the daily goal are highlighted in warm amber.
 class PagesPerDayChart extends StatelessWidget {
   const PagesPerDayChart({
     super.key,
@@ -21,6 +22,8 @@ class PagesPerDayChart extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final custom = Theme.of(context).extension<PageTurnColors>();
     final safeGoal = dailyGoal < 1 ? 1 : dailyGoal;
+    final goalMetColor = custom?.streakAccent ?? scheme.secondary;
+    final readingColor = custom?.goalReached ?? scheme.primary;
 
     var maxPages = safeGoal;
     for (final e in entries) {
@@ -28,7 +31,7 @@ class PagesPerDayChart extends StatelessWidget {
     }
     final chartMax = math.max(maxPages, 1);
 
-    const chartHeight = 140.0;
+    const chartHeight = 144.0;
     final goalFraction = (safeGoal / chartMax).clamp(0.0, 1.0);
 
     return Column(
@@ -47,9 +50,7 @@ class PagesPerDayChart extends StatelessWidget {
                 ),
                 child: Container(
                   height: 1.5,
-                  color: (custom?.goalReached ?? scheme.secondary).withValues(
-                    alpha: 0.5,
-                  ),
+                  color: goalMetColor.withValues(alpha: 0.45),
                 ),
               ),
               Row(
@@ -59,7 +60,7 @@ class PagesPerDayChart extends StatelessWidget {
                     Expanded(
                       child: Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: entries.length <= 10 ? 4 : 1,
+                          horizontal: entries.length <= 10 ? 5 : 1.5,
                         ),
                         child: Tooltip(
                           message:
@@ -68,9 +69,9 @@ class PagesPerDayChart extends StatelessWidget {
                             alignment: Alignment.bottomCenter,
                             child: FractionallySizedBox(
                               heightFactor: entry.pagesRead <= 0
-                                  ? 0.03
+                                  ? 0.04
                                   : (entry.pagesRead / chartMax).clamp(
-                                      0.06,
+                                      0.08,
                                       1.0,
                                     ),
                               child: Container(
@@ -78,12 +79,11 @@ class PagesPerDayChart extends StatelessWidget {
                                   color: entry.pagesRead <= 0
                                       ? scheme.surfaceContainerHighest
                                       : (entry.goalMet
-                                            ? (custom?.goalReached ??
-                                                  scheme.secondary)
-                                            : scheme.primary),
+                                            ? goalMetColor
+                                            : readingColor),
                                   borderRadius: BorderRadius.vertical(
                                     top: Radius.circular(
-                                      entries.length <= 10 ? 6 : 3,
+                                      entries.length <= 10 ? 8 : 4,
                                     ),
                                   ),
                                 ),
@@ -112,7 +112,7 @@ class PagesPerDayChart extends StatelessWidget {
               Text(
                 'Goal: $safeGoal pp/day',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: custom?.goalReached ?? scheme.secondary,
+                  color: goalMetColor,
                   fontWeight: FontWeight.w600,
                 ),
               ),

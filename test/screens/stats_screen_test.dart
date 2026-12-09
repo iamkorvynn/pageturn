@@ -28,6 +28,8 @@ void main() {
       );
 
       expect(find.text('Reading Streaks'), findsOneWidget);
+      expect(find.text('Daily Goal'), findsOneWidget);
+      expect(find.text('0 / 20 pages'), findsOneWidget);
 
       await tester.scrollUntilVisible(find.text('Pages per Day'), 200);
       expect(find.text('Pages per Day'), findsOneWidget);

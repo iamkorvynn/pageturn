@@ -24,7 +24,7 @@ class StreakCalendarGrid extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final custom = Theme.of(context).extension<PageTurnColors>();
     final readColor = scheme.primary;
-    final goalColor = custom?.goalReached ?? scheme.secondary;
+    final goalColor = custom?.streakAccent ?? scheme.secondary;
     final missedColor =
         custom?.calendarMissed ?? scheme.surfaceContainerHighest;
 
