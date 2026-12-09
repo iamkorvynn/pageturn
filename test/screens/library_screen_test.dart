@@ -54,6 +54,7 @@ void main() {
         ),
       );
 
+      expect(find.byType(SliverGrid), findsOneWidget);
       expect(find.text('Dune'), findsOneWidget);
       expect(find.text('Foundation'), findsOneWidget);
 

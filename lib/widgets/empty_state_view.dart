@@ -25,22 +25,22 @@ class EmptyStateView extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
         child: Card(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: scheme.primaryContainer.withValues(alpha: 0.7),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(icon, size: 34, color: scheme.primary),
+                  child: Icon(icon, size: 30, color: scheme.primary),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 Text(
                   title,
                   textAlign: TextAlign.center,
@@ -48,7 +48,7 @@ class EmptyStateView extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(
                   message,
                   textAlign: TextAlign.center,
@@ -57,7 +57,7 @@ class EmptyStateView extends StatelessWidget {
                   ),
                 ),
                 if (actionLabel != null && onAction != null) ...[
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 14),
                   FilledButton.icon(
                     onPressed: onAction,
                     icon: const Icon(Icons.add),
