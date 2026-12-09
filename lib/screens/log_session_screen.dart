@@ -6,11 +6,12 @@ import 'package:pageturn/models/reading_session.dart';
 import 'package:pageturn/state/app_state.dart';
 import 'package:pageturn/theme/pageturn_theme.dart';
 import 'package:pageturn/utils/date_utils_helper.dart';
+import 'package:pageturn/widgets/book_cover_badge.dart';
 
 /// Screen for logging a new reading session or editing an existing session.
 ///
-/// Uses [SingleChildScrollView] + [Column] instead of [ListView] so all form
-/// fields remain mounted during validation.
+/// Uses [SingleChildScrollView] + [Column] inside [Expanded] so all form
+/// fields remain mounted during validation while keeping the save CTA pinned.
 class LogSessionScreen extends StatefulWidget {
   const LogSessionScreen({
     super.key,
@@ -48,7 +49,8 @@ class _LogSessionScreenState extends State<LogSessionScreen> {
     _noteController = TextEditingController(text: session?.note ?? '');
     _selectedLocalDate = session != null
         ? DateUtilsHelper.startOfLocalDayFromUtcMillis(session.sessionDate)
-        : DateUtilsHelper.startOfLocalDay(DateTime.now());
+        : (widget.appState.stats.dailySeries7.lastOrNull?.date ??
+              DateUtilsHelper.startOfLocalDay(DateTime.now()));
 
     if (session != null) {
       _selectedBookId = session.bookId;
@@ -71,6 +73,13 @@ class _LogSessionScreenState extends State<LogSessionScreen> {
 
   Book? get _selectedBook =>
       _selectedBookId == null ? null : widget.appState.bookById(_selectedBookId!);
+
+  void _stepPages(int delta) {
+    final current = int.tryParse(_pagesController.text.trim()) ?? 0;
+    final next = (current + delta).clamp(1, 50000);
+    _pagesController.text = next.toString();
+    setState(() {});
+  }
 
   Future<void> _pickDate() async {
     final now = DateUtilsHelper.startOfLocalDay(DateTime.now());
@@ -157,195 +166,393 @@ class _LogSessionScreenState extends State<LogSessionScreen> {
         ? _selectedBookId
         : null;
     final hint = _completionHint();
+    final streak = widget.appState.streak;
+    final stats = widget.appState.stats;
+    final settings = widget.appState.settings;
+    final streakColor = custom?.streakAccent ?? scheme.secondary;
+
+    final bool hasBodyForm =
+        !(widget.isEditing && book == null) &&
+        !(books.isEmpty && !widget.isEditing);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.isEditing ? 'Edit Session' : 'Log Reading Session'),
       ),
       body: SafeArea(
-        child: (widget.isEditing && book == null)
-            ? const Center(
+        child: !hasBodyForm
+            ? Center(
                 child: Padding(
-                  padding: EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(24),
                   child: Text(
-                    'Book not found for this reading session.',
+                    widget.isEditing
+                        ? 'Book not found for this reading session.'
+                        : 'Add a book to your library before logging a reading session.',
                     textAlign: TextAlign.center,
                   ),
                 ),
               )
-            : (books.isEmpty && !widget.isEditing)
-            ? const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text(
-                    'Add a book to your library before logging a reading session.',
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              )
-            : SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (lockedBook && book != null)
-                  Card(
-                    child: ListTile(
-                      leading: Icon(Icons.menu_book, color: scheme.primary),
-                      title: Text(
-                        book.title,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(
-                        '${book.author} • ${book.currentPage} / ${book.totalPages} pp',
+            : Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (lockedBook && book != null)
+                              Card(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Row(
+                                    children: [
+                                      BookCoverBadge(
+                                        title: book.title,
+                                        coverColor: book.coverColor,
+                                        width: 40,
+                                        height: 54,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              book.title,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .titleSmall
+                                                  ?.copyWith(
+                                                    fontFamily: 'serif',
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              '${book.author} • ${book.currentPage} / ${book.totalPages} pp',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall
+                                                  ?.copyWith(
+                                                    color: custom?.inkMuted ??
+                                                        scheme.onSurfaceVariant,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: scheme.primaryContainer,
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          '${book.progressPercent}%',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelSmall
+                                              ?.copyWith(
+                                                color:
+                                                    scheme.onPrimaryContainer,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            else
+                              DropdownButtonFormField<int>(
+                                key: const ValueKey<String>(
+                                  'session_book_dropdown',
+                                ),
+                                initialValue: dropdownBookId,
+                                decoration: const InputDecoration(
+                                  labelText: 'Book',
+                                ),
+                                items: [
+                                  for (final b in books)
+                                    DropdownMenuItem<int>(
+                                      value: b.id,
+                                      child: Text(
+                                        '${b.title} (${b.currentPage}/${b.totalPages})',
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                ],
+                                onChanged: (value) =>
+                                    setState(() => _selectedBookId = value),
+                                validator: (value) =>
+                                    value == null ? 'Please select a book' : null,
+                              ),
+                            const SizedBox(height: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: scheme.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: scheme.outlineVariant.withValues(
+                                    alpha: 0.6,
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.local_fire_department_rounded,
+                                    color: streakColor,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      '${streak.currentStreak}-day streak · ${stats.pagesToday} / ${settings.dailyPageGoal} pages today',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Card(
+                              child: Padding(
+                                padding: const EdgeInsets.all(14),
+                                child: Column(
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        IconButton.filledTonal(
+                                          tooltip: 'Decrease pages',
+                                          onPressed: () => _stepPages(-1),
+                                          icon: const Icon(Icons.remove),
+                                        ),
+                                        const SizedBox(width: 14),
+                                        SizedBox(
+                                          width: 124,
+                                          child: TextFormField(
+                                            key: const ValueKey<String>(
+                                              'session_pages_field',
+                                            ),
+                                            controller: _pagesController,
+                                            keyboardType: TextInputType.number,
+                                            textAlign: TextAlign.center,
+                                            inputFormatters: [
+                                              FilteringTextInputFormatter
+                                                  .digitsOnly,
+                                            ],
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .headlineMedium
+                                                ?.copyWith(
+                                                  fontFamily: 'serif',
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                            onChanged: (_) => setState(() {}),
+                                            decoration: const InputDecoration(
+                                              labelText: 'Pages read',
+                                              hintText: '0',
+                                            ),
+                                            validator: (value) {
+                                              final parsed = int.tryParse(
+                                                value?.trim() ?? '',
+                                              );
+                                              if (parsed == null ||
+                                                  parsed <= 0) {
+                                                return 'Enter pages read greater than 0';
+                                              }
+                                              if (parsed > 50000) {
+                                                return 'Enter 50,000 or fewer pages';
+                                              }
+                                              return null;
+                                            },
+                                          ),
+                                        ),
+                                        const SizedBox(width: 14),
+                                        IconButton.filledTonal(
+                                          tooltip: 'Increase pages',
+                                          onPressed: () => _stepPages(1),
+                                          icon: const Icon(Icons.add),
+                                        ),
+                                      ],
+                                    ),
+                                    if (!widget.isEditing) ...[
+                                      const SizedBox(height: 12),
+                                      Wrap(
+                                        spacing: 8,
+                                        runSpacing: 6,
+                                        alignment: WrapAlignment.center,
+                                        children: [
+                                          for (final preset
+                                              in const <int>[10, 20, 30])
+                                            ActionChip(
+                                              label: Text('+$preset pp'),
+                                              onPressed: () {
+                                                _pagesController.text =
+                                                    preset.toString();
+                                                setState(() {});
+                                              },
+                                            ),
+                                          if (book != null &&
+                                              book.remainingPages > 0)
+                                            ActionChip(
+                                              label: Text(
+                                                'Finish (${book.remainingPages} pp)',
+                                              ),
+                                              onPressed: () {
+                                                _pagesController.text = book
+                                                    .remainingPages
+                                                    .toString();
+                                                setState(() {});
+                                              },
+                                            ),
+                                        ],
+                                      ),
+                                    ],
+                                    if (hint != null) ...[
+                                      const SizedBox(height: 10),
+                                      Container(
+                                        padding: const EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          color: (custom?.goalReached ??
+                                                  scheme.primary)
+                                              .withValues(alpha: 0.14),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              Icons.check_circle_outline,
+                                              size: 18,
+                                              color: custom?.goalReached ??
+                                                  scheme.primary,
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                hint,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Card(
+                              child: Padding(
+                                padding: const EdgeInsets.all(14),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    InkWell(
+                                      key: const ValueKey<String>(
+                                        'session_date_button',
+                                      ),
+                                      onTap: _pickDate,
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: InputDecorator(
+                                        decoration: const InputDecoration(
+                                          labelText: 'Session date',
+                                          prefixIcon: Icon(
+                                            Icons.calendar_today_outlined,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          DateUtilsHelper.formatShortDate(
+                                            DateUtilsHelper
+                                                .toUtcMillisForLocalDate(
+                                                  _selectedLocalDate,
+                                                ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    TextFormField(
+                                      key: const ValueKey<String>(
+                                        'session_note_field',
+                                      ),
+                                      controller: _noteController,
+                                      maxLines: 3,
+                                      textCapitalization:
+                                          TextCapitalization.sentences,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Session note (optional)',
+                                        hintText:
+                                            'Chapters read or quick thoughts',
+                                        alignLabelWithHint: true,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  )
-                else
-                  DropdownButtonFormField<int>(
-                    key: const ValueKey<String>('session_book_dropdown'),
-                    initialValue: dropdownBookId,
-                    decoration: const InputDecoration(labelText: 'Book'),
-                    items: [
-                      for (final b in books)
-                        DropdownMenuItem<int>(
-                          value: b.id,
-                          child: Text(
-                            '${b.title} (${b.currentPage}/${b.totalPages})',
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                    onChanged: (value) => setState(() => _selectedBookId = value),
-                    validator: (value) =>
-                        value == null ? 'Please select a book' : null,
                   ),
-                const SizedBox(height: 14),
-                InkWell(
-                  key: const ValueKey<String>('session_date_button'),
-                  onTap: _pickDate,
-                  borderRadius: BorderRadius.circular(12),
-                  child: InputDecorator(
-                    decoration: const InputDecoration(
-                      labelText: 'Session date',
-                      prefixIcon: Icon(Icons.calendar_today_outlined),
-                    ),
-                    child: Text(
-                      DateUtilsHelper.formatShortDate(
-                        DateUtilsHelper.toUtcMillisForLocalDate(
-                          _selectedLocalDate,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  key: const ValueKey<String>('session_pages_field'),
-                  controller: _pagesController,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    labelText: 'Pages read',
-                    hintText: 'e.g. 25',
-                  ),
-                  validator: (value) {
-                    final parsed = int.tryParse(value?.trim() ?? '');
-                    if (parsed == null || parsed <= 0) {
-                      return 'Enter pages read greater than 0';
-                    }
-                    if (parsed > 50000) {
-                      return 'Enter 50,000 or fewer pages';
-                    }
-                    return null;
-                  },
-                ),
-                if (!widget.isEditing) ...[
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      for (final preset in const <int>[10, 20, 30])
-                        ActionChip(
-                          label: Text('+$preset pp'),
-                          onPressed: () {
-                            _pagesController.text = preset.toString();
-                            setState(() {});
-                          },
-                        ),
-                      if (book != null && book.remainingPages > 0)
-                        ActionChip(
-                          label: Text('Finish (${book.remainingPages} pp)'),
-                          onPressed: () {
-                            _pagesController.text =
-                                book.remainingPages.toString();
-                            setState(() {});
-                          },
-                        ),
-                    ],
-                  ),
-                ],
-                if (hint != null) ...[
-                  const SizedBox(height: 10),
                   Container(
-                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: (custom?.goalReached ?? scheme.secondary)
-                          .withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(12),
+                      color: Theme.of(context).scaffoldBackgroundColor,
+                      border: Border(
+                        top: BorderSide(color: scheme.outlineVariant),
+                      ),
                     ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.check_circle_outline,
-                          size: 18,
-                          color: custom?.goalReached ?? scheme.secondary,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            hint,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ),
-                      ],
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                    child: FilledButton.icon(
+                      key: const ValueKey<String>('save_session_button'),
+                      onPressed: _isSaving ? null : _save,
+                      icon: const Icon(Icons.check),
+                      label: Text(
+                        _isSaving
+                            ? 'Saving...'
+                            : (widget.isEditing
+                                  ? 'Update Session'
+                                  : 'Save Session'),
+                      ),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                      ),
                     ),
                   ),
                 ],
-                const SizedBox(height: 14),
-                TextFormField(
-                  key: const ValueKey<String>('session_note_field'),
-                  controller: _noteController,
-                  maxLines: 3,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    labelText: 'Session note (optional)',
-                    hintText: 'Chapters read or quick thoughts',
-                    alignLabelWithHint: true,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                FilledButton.icon(
-                  key: const ValueKey<String>('save_session_button'),
-                  onPressed: _isSaving ? null : _save,
-                  icon: const Icon(Icons.check),
-                  label: Text(
-                    _isSaving
-                        ? 'Saving...'
-                        : (widget.isEditing ? 'Update Session' : 'Save Session'),
-                  ),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+              ),
       ),
     );
   }

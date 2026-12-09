@@ -99,5 +99,35 @@ void main() {
       expect(updated.currentPage, 40);
       expect(updated.status, BookStatus.reading);
     });
+
+    testWidgets('stepper buttons adjust pages read and show streak banner', (
+      tester,
+    ) async {
+      final book = await state.addBook(
+        title: 'Stepper Book',
+        author: 'Author',
+        totalPages: 200,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: PageTurnTheme.light(),
+          home: LogSessionScreen(appState: state, initialBookId: book.id),
+        ),
+      );
+
+      expect(find.textContaining('0-day streak'), findsOneWidget);
+      await tester.tap(find.byTooltip('Increase pages'));
+      await tester.pump();
+      expect(find.text('1'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Increase pages'));
+      await tester.pump();
+      expect(find.text('2'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Decrease pages'));
+      await tester.pump();
+      expect(find.text('1'), findsOneWidget);
+    });
   });
 }
