@@ -88,5 +88,28 @@ void main() {
       expect(state.settings, const AppSettings());
       expect(notifBackend.cancelledIds, isNotEmpty);
     });
+
+    testWidgets('adjusts daily goal with inline stepper buttons and shows v1.1.0', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: PageTurnTheme.light(),
+          home: SettingsScreen(appState: state),
+        ),
+      );
+
+      expect(find.text('20 pages per day'), findsOneWidget);
+      await tester.tap(find.byTooltip('Increase daily goal'));
+      await tester.pump();
+      expect(state.settings.dailyPageGoal, 25);
+
+      await tester.tap(find.byTooltip('Decrease daily goal'));
+      await tester.pump();
+      expect(state.settings.dailyPageGoal, 20);
+
+      await tester.scrollUntilVisible(find.text('v1.1.0'), 200);
+      expect(find.text('v1.1.0'), findsOneWidget);
+    });
   });
 }

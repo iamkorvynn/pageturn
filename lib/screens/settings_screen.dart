@@ -6,8 +6,8 @@ import 'package:pageturn/utils/date_utils_helper.dart';
 import 'package:pageturn/widgets/confirm_dialog.dart';
 import 'package:pageturn/widgets/daily_goal_dialog.dart';
 
-/// Settings tab for configuring daily page goal, reading reminder, theme, and
-/// clearing all local data.
+/// Settings tab for configuring daily page goal (with inline stepper + dialog),
+/// reading reminder, paper/ink theme, and clearing all local data.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.appState});
 
@@ -19,6 +19,12 @@ class SettingsScreen extends StatelessWidget {
       initialGoal: currentGoal,
     );
     if (nextGoal == null) return;
+    await appState.updateDailyPageGoal(nextGoal);
+  }
+
+  Future<void> _stepDailyGoal(int currentGoal, int delta) async {
+    final nextGoal = (currentGoal + delta).clamp(1, 10000);
+    if (nextGoal == currentGoal) return;
     await appState.updateDailyPageGoal(nextGoal);
   }
 
@@ -77,24 +83,60 @@ class SettingsScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: const Text('Settings')),
           body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: [
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                 Text(
                   'Reading Goal',
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     color: scheme.primary,
                     fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Card(
                   child: ListTile(
                     key: const ValueKey<String>('settings_daily_goal_tile'),
-                    leading: const Icon(Icons.flag_outlined),
+                    leading: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: scheme.primaryContainer.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.flag_outlined,
+                        color: scheme.primary,
+                        size: 20,
+                      ),
+                    ),
                     title: const Text('Daily page goal'),
                     subtitle: Text('${settings.dailyPageGoal} pages per day'),
-                    trailing: const Icon(Icons.chevron_right),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton.filledTonal(
+                          tooltip: 'Decrease daily goal',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: settings.dailyPageGoal > 1
+                              ? () => _stepDailyGoal(settings.dailyPageGoal, -5)
+                              : null,
+                          icon: const Icon(Icons.remove, size: 18),
+                        ),
+                        const SizedBox(width: 4),
+                        IconButton.filled(
+                          tooltip: 'Increase daily goal',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: settings.dailyPageGoal < 10000
+                              ? () => _stepDailyGoal(settings.dailyPageGoal, 5)
+                              : null,
+                          icon: const Icon(Icons.add, size: 18),
+                        ),
+                      ],
+                    ),
                     onTap: () =>
                         _editDailyGoal(context, settings.dailyPageGoal),
                   ),
@@ -105,6 +147,7 @@ class SettingsScreen extends StatelessWidget {
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     color: scheme.primary,
                     fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -113,7 +156,21 @@ class SettingsScreen extends StatelessWidget {
                     children: [
                       SwitchListTile(
                         key: const ValueKey<String>('settings_reminder_switch'),
-                        secondary: const Icon(Icons.notifications_outlined),
+                        secondary: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: scheme.primaryContainer.withValues(
+                              alpha: 0.7,
+                            ),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            Icons.notifications_outlined,
+                            color: scheme.primary,
+                            size: 20,
+                          ),
+                        ),
                         title: const Text('Daily reading reminder'),
                         subtitle: Text(
                           settings.reminderEnabled
@@ -128,7 +185,19 @@ class SettingsScreen extends StatelessWidget {
                         key: const ValueKey<String>(
                           'settings_reminder_time_tile',
                         ),
-                        leading: const Icon(Icons.schedule_outlined),
+                        leading: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: scheme.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            Icons.schedule_outlined,
+                            color: scheme.onSurfaceVariant,
+                            size: 20,
+                          ),
+                        ),
                         title: const Text('Reminder time'),
                         subtitle: Text(
                           DateUtilsHelper.formatTimeOfDay(
@@ -136,7 +205,10 @@ class SettingsScreen extends StatelessWidget {
                             settings.reminderMinute,
                           ),
                         ),
-                        trailing: const Icon(Icons.chevron_right),
+                        trailing: Icon(
+                          Icons.chevron_right,
+                          color: custom?.inkMuted ?? scheme.onSurfaceVariant,
+                        ),
                         onTap: () => _pickReminderTime(
                           context,
                           settings.reminderTimeOfDay,
@@ -151,6 +223,7 @@ class SettingsScreen extends StatelessWidget {
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     color: scheme.primary,
                     fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -201,13 +274,26 @@ class SettingsScreen extends StatelessWidget {
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     color: scheme.error,
                     fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Card(
                   child: ListTile(
                     key: const ValueKey<String>('settings_clear_data_tile'),
-                    leading: Icon(Icons.delete_forever_outlined, color: scheme.error),
+                    leading: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: scheme.error.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.delete_forever_outlined,
+                        color: scheme.error,
+                        size: 20,
+                      ),
+                    ),
                     title: Text(
                       'Clear all data',
                       style: TextStyle(
@@ -221,16 +307,28 @@ class SettingsScreen extends StatelessWidget {
                     onTap: () => _clearAllData(context),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 22),
                 Center(
-                  child: Text(
-                    'PageTurn • Local-only reading tracker',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: custom?.inkMuted ?? scheme.onSurfaceVariant,
-                    ),
+                  child: Column(
+                    children: [
+                      Text(
+                        'PageTurn • Local-only reading tracker',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: custom?.inkMuted ?? scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'v1.1.0',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: custom?.inkMuted ?? scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+                ],
+              ),
             ),
           ),
         );
