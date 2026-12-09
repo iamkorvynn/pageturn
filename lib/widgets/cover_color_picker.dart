@@ -71,19 +71,27 @@ class _SwatchButton extends StatelessWidget {
       button: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         child: Container(
-          width: 36,
-          height: 36,
+          width: 38,
+          height: 38,
+          padding: const EdgeInsets.all(2),
           decoration: BoxDecoration(
-            color: color,
             shape: BoxShape.circle,
-            border: Border.all(
-              color: isSelected ? scheme.onSurface : scheme.outlineVariant,
-              width: isSelected ? 2.5 : 1,
-            ),
+            border: isSelected
+                ? Border.all(color: scheme.primary, width: 2.2)
+                : Border.all(color: Colors.transparent, width: 2.2),
           ),
-          child: isSelected ? Icon(icon, size: 18, color: iconColor) : null,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: scheme.outlineVariant.withValues(alpha: 0.7),
+              ),
+            ),
+            child: isSelected ? Icon(icon, size: 16, color: iconColor) : null,
+          ),
         ),
       ),
     );

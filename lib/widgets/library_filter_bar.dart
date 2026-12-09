@@ -25,6 +25,8 @@ class LibraryFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -36,8 +38,26 @@ class LibraryFilterBar extends StatelessWidget {
                 onChanged: onSearchChanged,
                 decoration: InputDecoration(
                   hintText: 'Search title or author',
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: const Icon(Icons.search, size: 20),
                   isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  filled: true,
+                  fillColor: scheme.surfaceContainerHighest,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: scheme.primary, width: 1.5),
+                  ),
                   suffixIcon: searchQuery.isNotEmpty
                       ? IconButton(
                           tooltip: 'Clear search',
@@ -45,7 +65,7 @@ class LibraryFilterBar extends StatelessWidget {
                             searchController.clear();
                             onSearchChanged('');
                           },
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(Icons.close, size: 18),
                         )
                       : null,
                 ),
@@ -75,22 +95,22 @@ class LibraryFilterBar extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
-                  vertical: 10,
+                  vertical: 11,
                 ),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outlineVariant,
-                  ),
+                  color: scheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.sort, size: 18),
+                    Icon(Icons.sort, size: 18, color: scheme.onSurfaceVariant),
                     const SizedBox(width: 4),
                     Text(
                       sortBy.label,
-                      style: Theme.of(context).textTheme.labelMedium,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -98,7 +118,7 @@ class LibraryFilterBar extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -107,6 +127,7 @@ class LibraryFilterBar extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 8),
                 child: FilterChip(
                   label: const Text('All'),
+                  showCheckmark: false,
                   selected: statusFilter == null,
                   onSelected: (_) => onStatusChanged(null),
                 ),
@@ -116,6 +137,7 @@ class LibraryFilterBar extends StatelessWidget {
                   padding: const EdgeInsets.only(right: 8),
                   child: FilterChip(
                     label: Text(status.label),
+                    showCheckmark: false,
                     selected: statusFilter == status,
                     onSelected: (selected) =>
                         onStatusChanged(selected ? status : null),

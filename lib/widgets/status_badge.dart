@@ -15,8 +15,8 @@ class StatusBadge extends StatelessWidget {
 
     final (Color bg, Color fg, IconData icon) = switch (status) {
       BookStatus.wantToRead => (
-        scheme.surfaceContainerHighest,
-        scheme.onSurfaceVariant,
+        scheme.secondaryContainer.withValues(alpha: 0.72),
+        scheme.onSecondaryContainer,
         Icons.bookmark_border,
       ),
       BookStatus.reading => (
@@ -25,8 +25,8 @@ class StatusBadge extends StatelessWidget {
         Icons.menu_book_outlined,
       ),
       BookStatus.finished => (
-        (custom?.goalReached ?? scheme.secondary).withValues(alpha: 0.16),
-        custom?.goalReached ?? scheme.secondary,
+        (custom?.goalReached ?? scheme.primary).withValues(alpha: 0.14),
+        custom?.goalReached ?? scheme.primary,
         Icons.check_circle_outline,
       ),
       BookStatus.didNotFinish => (
@@ -40,12 +40,12 @@ class StatusBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: fg),
+          Icon(icon, size: 13, color: fg),
           const SizedBox(width: 4),
           Text(
             status.label,

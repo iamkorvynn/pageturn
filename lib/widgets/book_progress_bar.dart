@@ -26,39 +26,45 @@ class BookProgressBar extends StatelessWidget {
         : (safeCurrent / safeTotal).clamp(0.0, 1.0);
     final percent = (progress * 100).round();
     final barColor = (isFinished || percent == 100)
-        ? (custom?.goalReached ?? scheme.secondary)
+        ? (custom?.goalReached ?? scheme.primary)
         : scheme.primary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: LinearProgressIndicator(
-            value: progress,
-            minHeight: 8,
-            backgroundColor: scheme.surfaceContainerHighest,
-            color: barColor,
-          ),
-        ),
-        const SizedBox(height: 6),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              '$safeCurrent / $displayTotal pages',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: custom?.inkMuted ?? scheme.onSurfaceVariant,
+            Flexible(
+              child: Text(
+                '$safeCurrent / $displayTotal pages',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: custom?.inkMuted ?? scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
+            const SizedBox(width: 4),
             Text(
               '$percent%',
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: barColor,
                 fontWeight: FontWeight.w700,
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 7,
+            backgroundColor: scheme.surfaceContainerHighest,
+            color: barColor,
+          ),
         ),
       ],
     );

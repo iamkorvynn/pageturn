@@ -23,6 +23,7 @@ void main() {
       expect(find.text("Today's Reading"), findsOneWidget);
       expect(find.text('8 / 20 pages (12 to go)'), findsOneWidget);
       expect(find.text('3 d streak'), findsOneWidget);
+      expect(find.text('40%'), findsOneWidget);
     });
 
     testWidgets('shows Goal reached today state and triggers log callback', (
@@ -41,6 +42,7 @@ void main() {
       );
       expect(find.text('Goal reached today!'), findsOneWidget);
       expect(find.text('24 / 20 pages logged'), findsOneWidget);
+      expect(find.text('100%'), findsOneWidget);
 
       await tester.tap(find.text('Log pages'));
       await tester.pump();

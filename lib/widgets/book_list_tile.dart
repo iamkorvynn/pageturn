@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pageturn/models/book.dart';
-import 'package:pageturn/theme/pageturn_theme.dart';
+import 'package:pageturn/theme/cover_palette.dart';
 import 'package:pageturn/widgets/book_cover_badge.dart';
 import 'package:pageturn/widgets/book_progress_bar.dart';
 import 'package:pageturn/widgets/rating_stars.dart';
 import 'package:pageturn/widgets/status_badge.dart';
 
-/// Card displaying a library [Book] with cover, status, rating, and progress.
+/// Paper-white book card featuring a large tactile hardcover, progress bar,
+/// status pill, and optional rating/quick-log button.
 class BookListTile extends StatelessWidget {
   const BookListTile({
     super.key,
@@ -22,83 +23,73 @@ class BookListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final custom = Theme.of(context).extension<PageTurnColors>();
+    final coverBg =
+        CoverPalette.colorFromValue(book.coverColor) ?? scheme.primaryContainer;
+    final coverFg = book.coverColor != null
+        ? CoverPalette.contrastTextColor(coverBg)
+        : scheme.onPrimaryContainer;
 
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.all(11),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              BookCoverBadge(title: book.title, coverColor: book.coverColor),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                book.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.w700),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                book.author,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
-                                      color:
-                                          custom?.inkMuted ??
-                                          scheme.onSurfaceVariant,
-                                    ),
-                              ),
-                            ],
+              Stack(
+                children: [
+                  BookCoverBadge(
+                    title: book.title,
+                    author: book.author,
+                    coverColor: book.coverColor,
+                    width: double.infinity,
+                    height: 156,
+                    showFullTitle: true,
+                    categoryLabel: book.status.label,
+                  ),
+                  if (onQuickLog != null)
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: Material(
+                        color: coverFg.withValues(alpha: 0.18),
+                        shape: const CircleBorder(),
+                        clipBehavior: Clip.antiAlias,
+                        child: IconButton(
+                          onPressed: onQuickLog,
+                          tooltip: 'Log reading session',
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.all(6),
+                          constraints: const BoxConstraints(
+                            minWidth: 32,
+                            minHeight: 32,
                           ),
+                          icon: Icon(Icons.add, size: 18, color: coverFg),
                         ),
-                        if (onQuickLog != null)
-                          IconButton(
-                            onPressed: onQuickLog,
-                            tooltip: 'Log reading session',
-                            visualDensity: VisualDensity.compact,
-                            icon: Icon(
-                              Icons.add_circle_outline,
-                              color: scheme.primary,
-                            ),
-                          ),
-                      ],
+                      ),
                     ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        StatusBadge(status: book.status),
-                        if (book.rating != null)
-                          RatingStars(rating: book.rating, iconSize: 15),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    BookProgressBar(
-                      currentPage: book.currentPage,
-                      totalPages: book.totalPages,
-                      isFinished: book.isFinished,
-                    ),
-                  ],
-                ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              BookProgressBar(
+                currentPage: book.currentPage,
+                totalPages: book.totalPages,
+                isFinished: book.isFinished,
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                alignment: WrapAlignment.spaceBetween,
+                children: [
+                  StatusBadge(status: book.status),
+                  if (book.rating != null)
+                    RatingStars(rating: book.rating, iconSize: 13),
+                ],
               ),
             ],
           ),
