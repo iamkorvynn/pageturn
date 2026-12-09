@@ -8,7 +8,8 @@ void main() {
       final theme = PageTurnTheme.light();
       expect(theme.useMaterial3, isTrue);
       expect(theme.brightness, Brightness.light);
-      expect(theme.scaffoldBackgroundColor, const Color(0xFFF7F2E7));
+      expect(theme.scaffoldBackgroundColor, const Color(0xFFFAF6EE));
+      expect(theme.colorScheme.primary, const Color(0xFF3B6E4C));
       expect(theme.extension<PageTurnColors>(), PageTurnColors.light);
     });
 
@@ -16,7 +17,7 @@ void main() {
       final theme = PageTurnTheme.dark();
       expect(theme.useMaterial3, isTrue);
       expect(theme.brightness, Brightness.dark);
-      expect(theme.scaffoldBackgroundColor, const Color(0xFF171310));
+      expect(theme.scaffoldBackgroundColor, const Color(0xFF1F1B16));
       expect(theme.extension<PageTurnColors>(), PageTurnColors.dark);
     });
 

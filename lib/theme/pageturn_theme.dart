@@ -25,7 +25,7 @@ class PageTurnColors extends ThemeExtension<PageTurnColors> {
   );
 
   static const PageTurnColors dark = PageTurnColors(
-    paperCard: Color(0xFF241F1A),
+    paperCard: Color(0xFF28221C),
     inkMuted: Color(0xFFB3A697),
     goalReached: Color(0xFF7BB88D),
     streakAccent: Color(0xFFE69D5E),
@@ -62,48 +62,48 @@ class PageTurnColors extends ThemeExtension<PageTurnColors> {
   }
 }
 
-/// Material 3 light ("Warm Paper") and dark ("Warm Ink") themes for PageTurn.
+/// Material 3 light ("Bookish Paper") and dark ("Warm Charcoal") themes for PageTurn.
 class PageTurnTheme {
   PageTurnTheme._();
 
-  static const Color _lightBackground = Color(0xFFF7F2E7);
+  static const Color _lightBackground = Color(0xFFFAF6EE);
   static const Color _lightSurface = Color(0xFFFDFBF6);
-  static const Color _lightSurfaceContainer = Color(0xFFEFE7D8);
-  static const Color _lightPrimary = Color(0xFF7D3C25);
-  static const Color _lightSecondary = Color(0xFF47664F);
-  static const Color _lightInk = Color(0xFF1F1A15);
+  static const Color _lightSurfaceContainer = Color(0xFFF1EADF);
+  static const Color _lightPrimary = Color(0xFF3B6E4C);
+  static const Color _lightSecondary = Color(0xFFB86B2B);
+  static const Color _lightInk = Color(0xFF1F1B16);
   static const Color _lightOutline = Color(0xFFD4C9B8);
 
-  static const Color _darkBackground = Color(0xFF171310);
-  static const Color _darkSurface = Color(0xFF211C17);
-  static const Color _darkSurfaceContainer = Color(0xFF2C251F);
-  static const Color _darkPrimary = Color(0xFFE29E79);
-  static const Color _darkSecondary = Color(0xFF93BC9D);
-  static const Color _darkInk = Color(0xFFEDE5D8);
-  static const Color _darkOutline = Color(0xFF483E34);
+  static const Color _darkBackground = Color(0xFF1F1B16);
+  static const Color _darkSurface = Color(0xFF28221C);
+  static const Color _darkSurfaceContainer = Color(0xFF332C24);
+  static const Color _darkPrimary = Color(0xFF7BB88D);
+  static const Color _darkSecondary = Color(0xFFE69D5E);
+  static const Color _darkInk = Color(0xFFFAF6EE);
+  static const Color _darkOutline = Color(0xFF4A4036);
 
-  /// Warm Paper light theme.
+  /// Bookish Paper light theme matching the Stitch design system.
   static ThemeData light() {
     const scheme = ColorScheme(
       brightness: Brightness.light,
       primary: _lightPrimary,
-      onPrimary: Color(0xFFFFFBF6),
-      primaryContainer: Color(0xFFF5DDD1),
-      onPrimaryContainer: Color(0xFF3E180B),
+      onPrimary: Color(0xFFFAF6EE),
+      primaryContainer: Color(0xFFD9EBDD),
+      onPrimaryContainer: Color(0xFF1C452A),
       secondary: _lightSecondary,
-      onSecondary: Color(0xFFFDFCF9),
-      secondaryContainer: Color(0xFFD7E8DA),
-      onSecondaryContainer: Color(0xFF172D1D),
-      tertiary: Color(0xFFB57B32),
-      onTertiary: Color(0xFFFFFBF6),
-      tertiaryContainer: Color(0xFFF5E3C6),
-      onTertiaryContainer: Color(0xFF3A2408),
+      onSecondary: Color(0xFFFAF6EE),
+      secondaryContainer: Color(0xFFF6E2CE),
+      onSecondaryContainer: Color(0xFF5D320C),
+      tertiary: _lightSecondary,
+      onTertiary: Color(0xFFFAF6EE),
+      tertiaryContainer: Color(0xFFF6E2CE),
+      onTertiaryContainer: Color(0xFF5D320C),
       error: Color(0xFFB3261E),
       onError: Color(0xFFFFFFFF),
       surface: _lightSurface,
       onSurface: _lightInk,
       surfaceContainerHighest: _lightSurfaceContainer,
-      onSurfaceVariant: Color(0xFF5A5045),
+      onSurfaceVariant: Color(0xFF6B6054),
       outline: _lightOutline,
       outlineVariant: Color(0xFFE4DBCC),
     );
@@ -114,30 +114,30 @@ class PageTurnTheme {
     );
   }
 
-  /// Warm Ink dark theme.
+  /// Warm Charcoal dark theme.
   static ThemeData dark() {
     const scheme = ColorScheme(
       brightness: Brightness.dark,
       primary: _darkPrimary,
-      onPrimary: Color(0xFF3B180A),
-      primaryContainer: Color(0xFF5B2B19),
-      onPrimaryContainer: Color(0xFFF7E0D3),
+      onPrimary: Color(0xFF132718),
+      primaryContainer: Color(0xFF274531),
+      onPrimaryContainer: Color(0xFFD3EAD9),
       secondary: _darkSecondary,
-      onSecondary: Color(0xFF132718),
-      secondaryContainer: Color(0xFF2A4431),
-      onSecondaryContainer: Color(0xFFD3E7D7),
-      tertiary: Color(0xFFE5AE67),
-      onTertiary: Color(0xFF332005),
-      tertiaryContainer: Color(0xFF533A16),
-      onTertiaryContainer: Color(0xFFF7E2C2),
+      onSecondary: Color(0xFF331C06),
+      secondaryContainer: Color(0xFF4E3114),
+      onSecondaryContainer: Color(0xFFF9DFC5),
+      tertiary: _darkSecondary,
+      onTertiary: Color(0xFF331C06),
+      tertiaryContainer: Color(0xFF4E3114),
+      onTertiaryContainer: Color(0xFFF9DFC5),
       error: Color(0xFFF2B8B5),
       onError: Color(0xFF601410),
       surface: _darkSurface,
       onSurface: _darkInk,
       surfaceContainerHighest: _darkSurfaceContainer,
-      onSurfaceVariant: Color(0xFFC5B9A8),
+      onSurfaceVariant: Color(0xFFB3A697),
       outline: _darkOutline,
-      outlineVariant: Color(0xFF383028),
+      outlineVariant: Color(0xFF3D342B),
     );
     return _buildTheme(
       scheme: scheme,
@@ -151,17 +151,53 @@ class PageTurnTheme {
     required Color scaffoldBackground,
     required PageTurnColors extension,
   }) {
-    return ThemeData(
+    final baseTheme = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: scaffoldBackground,
+    );
+    final baseText = baseTheme.textTheme;
+    final serifDisplay = baseText.copyWith(
+      displayLarge: baseText.displayLarge?.copyWith(fontFamily: 'serif'),
+      displayMedium: baseText.displayMedium?.copyWith(fontFamily: 'serif'),
+      displaySmall: baseText.displaySmall?.copyWith(fontFamily: 'serif'),
+      headlineLarge: baseText.headlineLarge?.copyWith(
+        fontFamily: 'serif',
+        fontWeight: FontWeight.w700,
+      ),
+      headlineMedium: baseText.headlineMedium?.copyWith(
+        fontFamily: 'serif',
+        fontWeight: FontWeight.w700,
+      ),
+      headlineSmall: baseText.headlineSmall?.copyWith(
+        fontFamily: 'serif',
+        fontWeight: FontWeight.w700,
+      ),
+      titleLarge: baseText.titleLarge?.copyWith(
+        fontFamily: 'serif',
+        fontWeight: FontWeight.w700,
+      ),
+      titleMedium: baseText.titleMedium?.copyWith(
+        fontFamily: 'serif',
+        fontWeight: FontWeight.w700,
+      ),
+    );
+
+    return baseTheme.copyWith(
+      textTheme: serifDisplay,
       extensions: <ThemeExtension<dynamic>>[extension],
       appBarTheme: AppBarTheme(
         backgroundColor: scaffoldBackground,
         foregroundColor: scheme.onSurface,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
         centerTitle: false,
+        titleTextStyle: serifDisplay.titleLarge?.copyWith(
+          color: scheme.onSurface,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
+        ),
       ),
       cardTheme: CardThemeData(
         color: extension.paperCard,
@@ -172,9 +208,36 @@ class PageTurnTheme {
         ),
         margin: EdgeInsets.zero,
       ),
+      chipTheme: ChipThemeData(
+        backgroundColor: scheme.surfaceContainerHighest,
+        selectedColor: scheme.primary,
+        labelStyle: baseText.labelMedium?.copyWith(color: scheme.onSurface),
+        secondaryLabelStyle: baseText.labelMedium?.copyWith(
+          color: scheme.onPrimary,
+          fontWeight: FontWeight.w600,
+        ),
+        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.6)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+        elevation: 2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.55),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: scheme.outline),
@@ -189,8 +252,29 @@ class PageTurnTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: scheme.surface,
-        indicatorColor: scheme.primaryContainer,
+        backgroundColor: extension.paperCard,
+        indicatorColor: scheme.primary,
+        elevation: 0,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return IconThemeData(color: scheme.onPrimary);
+          }
+          return IconThemeData(color: extension.inkMuted);
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return TextStyle(
+              color: scheme.primary,
+              fontWeight: FontWeight.w700,
+              fontSize: 12,
+            );
+          }
+          return TextStyle(
+            color: extension.inkMuted,
+            fontWeight: FontWeight.w500,
+            fontSize: 12,
+          );
+        }),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       ),
     );
